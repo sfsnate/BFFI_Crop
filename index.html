@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Crop Assignment — Annual Reporting</title>
+<title>Crop Assignment — Brett Froese Farms</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap');
 
@@ -369,23 +369,22 @@
   .legend-dot   { width: 9px; height: 9px; border-radius: 2px; }
 
 
-  /* ── LOADING / SUCCESS / ERROR SCREENS ── */
-  .screen { display:none; position:fixed; inset:0; align-items:center; justify-content:center; background:var(--cream); z-index:200; flex-direction:column; gap:20px; }
-  .screen.active { display:flex; }
-  .spinner-lg { width:40px; height:40px; border:3px solid var(--border); border-top-color:var(--wheat); border-radius:50%; animation:spin 0.8s linear infinite; }
-  .screen p { font-family:'DM Mono',monospace; font-size:13px; color:var(--muted); }
-  .error-box { background:white; border:2px solid #E05A20; border-radius:10px; padding:32px 40px; text-align:center; max-width:420px; }
-  .error-box h2 { font-family:'DM Serif Display',serif; color:var(--sorgh); margin-bottom:12px; }
-  .error-box p  { font-size:14px; color:var(--muted); line-height:1.6; }
-  .success-screen { display:none; position:fixed; inset:0; background:rgba(245,237,214,0.95); z-index:300; align-items:center; justify-content:center; }
+  /* ── SUCCESS SCREEN ── */
+  .success-screen { display:none; position:fixed; inset:0; background:rgba(245,237,214,0.96); z-index:300; align-items:center; justify-content:center; flex-direction:column; }
   .success-screen.active { display:flex; }
-  .success-card { background:white; border:2px solid #A8C49A; border-radius:16px; padding:48px 56px; text-align:center; max-width:480px; box-shadow:0 8px 40px rgba(44,24,16,0.12); }
-  .success-icon { width:60px; height:60px; background:#2D7A4F; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:26px; margin:0 auto 22px; color:white; }
-  .success-card h2 { font-family:'DM Serif Display',serif; font-size:24px; color:var(--soil); margin-bottom:12px; }
+  .success-card { background:white; border:2px solid #A8C49A; border-radius:16px; padding:44px 52px; text-align:center; max-width:460px; box-shadow:0 8px 40px rgba(44,24,16,0.12); }
+  .success-icon { width:58px; height:58px; background:#2D7A4F; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:26px; margin:0 auto 20px; color:white; }
+  .success-card h2 { font-family:'DM Serif Display',serif; font-size:24px; color:var(--soil); margin-bottom:10px; }
   .success-card p  { font-size:14px; color:var(--muted); line-height:1.7; }
-  .success-card .sub-note { font-size:11px; color:var(--muted); margin-top:18px; font-family:'DM Mono',monospace; }
-  .btn-edit { margin-top:22px; background:transparent; border:1.5px solid var(--border); border-radius:6px; padding:9px 22px; font-family:'DM Sans',sans-serif; font-size:13px; cursor:pointer; color:var(--muted); transition:all 0.15s; }
+  .success-card .sub-note { font-size:11px; color:var(--muted); margin-top:16px; font-family:'DM Mono',monospace; }
+  .btn-edit { margin-top:20px; background:transparent; border:1.5px solid var(--border); border-radius:6px; padding:8px 20px; font-family:'DM Sans',sans-serif; font-size:13px; cursor:pointer; color:var(--muted); transition:all 0.15s; }
   .btn-edit:hover { border-color:var(--wheat); color:var(--soil); }
+  /* Submitting spinner overlay */
+  .submit-overlay { display:none; position:fixed; inset:0; background:rgba(245,237,214,0.7); z-index:200; align-items:center; justify-content:center; flex-direction:column; gap:16px; }
+  .submit-overlay.active { display:flex; }
+  .submit-spinner { width:36px; height:36px; border:3px solid var(--border); border-top-color:var(--wheat); border-radius:50%; animation:spin 0.8s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .submit-overlay p { font-family:'DM Mono',monospace; font-size:12px; color:var(--muted); }
 
   .toast { position: fixed; top: 16px; right: 16px; background: var(--soil); color: var(--cream); padding: 9px 16px; border-radius: 8px; border-left: 3px solid var(--wheat); font-size: 12px; opacity: 0; transform: translateY(-8px); transition: all 0.3s; pointer-events: none; z-index: 300; }
   .toast.show { opacity: 1; transform: translateY(0); }
@@ -484,21 +483,20 @@
 </head>
 <body>
 
-<!-- Loading screen -->
-<div class="screen active" id="screen-loading"><div class="spinner-lg"></div><p>Loading your farm data…</p></div>
-
-<!-- Error screen -->
-<div class="screen" id="screen-error"><div class="error-box"><h2>Link not recognised</h2><p id="error-msg">This link doesn't match any customer on file. Please contact your ag consultant for a new link.</p></div></div>
-
 <!-- Success screen -->
 <div class="success-screen" id="screen-success">
   <div class="success-card">
     <div class="success-icon">✓</div>
     <h2>Submitted!</h2>
-    <p>Your crop assignments have been saved and your consultant has been notified.</p>
-    <p class="sub-note">You can return to this link at any time to make changes.</p>
+    <p>Your crop assignments have been saved and your consultant has been notified. Thank you!</p>
+    <p class="sub-note">You can return to this link at any time to make changes and resubmit.</p>
     <button class="btn-edit" onclick="closeSuccess()">Make a change</button>
   </div>
+</div>
+<!-- Submitting overlay -->
+<div class="submit-overlay" id="submit-overlay">
+  <div class="submit-spinner"></div>
+  <p>Submitting…</p>
 </div>
 
 <header>
@@ -510,12 +508,12 @@
   <div class="hdr-right">
     <div class="status-badge"><span id="prog">0</span> / <span id="tot">0</span> fields assigned</div>
     <button class="btn-hdr" onclick="resetAll()">Reset</button>
-    <button class="btn-hdr" id="btn-exp" onclick="exportCSV()">Export CSV</button>
-    <button class="btn-hdr primary" id="btn-submit" onclick="submitForm()" disabled>Submit Assignment</button>
+    <button class="btn-hdr" id="btn-exp" onclick="exportCSV()" disabled>Export CSV</button>
+    <button class="btn-hdr primary" id="btn-submit" onclick="submitForm()" disabled>Submit</button>
   </div>
 </header>
 
-<div class="main" id="app-main" style="display:none">
+<div class="main">
 
   <!-- ── SIDEBAR ── -->
   <aside class="sidebar">
@@ -539,7 +537,6 @@
 </div>
 
 <!-- Legend strip -->
-<!-- shown after load via showApp() -->
 <div class="legend-strip">
   <div class="legend-title">Crops</div>
   <div class="legend-item"><div class="legend-dot" style="background:var(--wheat)"></div>Wheat</div>
@@ -561,8 +558,9 @@
 <div class="toast" id="toast"></div>
 
 <script>
-// ── CONFIG ─────────────────────────────────────────────────────────────────────
+// ── CONFIG — replace with your Apps Script URL ────────────────────────────────
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyfU4h6W1Oc1QFugTeiS8m2wyVY58SAmvQqlMx6BDENGJr4QhUEOjMaBkBv5kuW6ZGBWQ/exec';
+const CUSTOMER_ID = 'BFFI_2025';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // DATA
@@ -1345,102 +1343,10 @@ function refreshSummaryIfVisible() {
 // ─────────────────────────────────────────────────────────────────────────────
 // INIT
 // ─────────────────────────────────────────────────────────────────────────────
-// ── GOOGLE SHEETS INIT ────────────────────────────────────────────────────────
-// JSONP fetch — avoids Apps Script 302 cross-origin redirect issues
-function fetchJSONP(url) {
-  return new Promise((resolve, reject) => {
-    const cbName = '_cb_' + Math.random().toString(36).slice(2);
-    const script = document.createElement('script');
-    const timeout = setTimeout(() => {
-      cleanup();
-      reject(new Error('JSONP timeout'));
-    }, 15000);
-    function cleanup() {
-      clearTimeout(timeout);
-      delete window[cbName];
-      if (script.parentNode) script.parentNode.removeChild(script);
-    }
-    window[cbName] = function(data) { cleanup(); resolve(data); };
-    script.src = url + '&callback=' + cbName;
-    script.onerror = () => { cleanup(); reject(new Error('JSONP error')); };
-    document.head.appendChild(script);
-  });
-}
-
-async function init() {
-  const params     = new URLSearchParams(window.location.search);
-  const customerId = params.get('customer');
-
-  if (!customerId) {
-    showError('No customer ID found in this link. Please contact your consultant.');
-    return;
-  }
-
-  try {
-    // Use JSONP to avoid Apps Script cross-origin 302 redirect issues
-    const data = await fetchJSONP(`${SCRIPT_URL}?action=getCustomer&customer=${encodeURIComponent(customerId)}`);
-    if (data.error) { showError(data.error); return; }
-
-    // Swap in server farms (sorted A-Z already)
-    const serverFarms = [...data.farms].sort((a,b) => a.name.localeCompare(b.name));
-    // Splice into FARMS array
-    FARMS.length = 0;
-    serverFarms.forEach(f => FARMS.push(f));
-
-    // Update header
-    const initials = data.name.split(/\s+/).filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join('');
-    document.querySelector('.logo-mark').textContent = initials || 'FA';
-    document.querySelector('.title-block h1').textContent = data.name;
-    document.querySelector('.title-block p').textContent  = `${data.county} · Crop Year ${data.cropYear}`;
-    document.title = `Crop Assignment — ${data.name}`;
-
-    // Init state and render
-    initSel();
-    renderSidebar();
-    document.getElementById('tot').textContent = totalFields();
-    updateProg();
-
-    // Apply prior submission if any
-    if (data.priorSubmission) {
-      applyPriorSubmission(data.priorSubmission);
-      showToast('Your previous submission has been loaded.');
-    }
-
-    // Show app
-    document.getElementById('screen-loading').classList.remove('active');
-    document.getElementById('app-main').style.display = '';
-    document.getElementById('btn-submit').disabled = false;
-    document.querySelector('.legend-strip').style.display = '';
-
-    selectFarm(0);
-
-  } catch(e) {
-    showError('Unable to load farm data. Please check your connection and try again.');
-  }
-}
-
-function applyPriorSubmission(assignments) {
-  assignments.forEach(row => {
-    FARMS.forEach((farm, fi) => {
-      if (farm.name !== row.farmName) return;
-      farm.fields.forEach((f, fj) => {
-        if (f.farm === row.farm && f.tract === row.tract &&
-            f.f === row.field && (f.s||'') === (row.subfield||'')) {
-          sel[fi][fj]  = row.crop && row.crop !== '(unassigned)' ? row.crop : null;
-          sel2[fi][fj] = row.secondCrop || null;
-          if (row.plantDate) plantDates[fi][row.crop] = row.plantDate;
-        }
-      });
-    });
-  });
-  // Re-sync acres from restored selections
-  FARMS.forEach((_, fi) => syncAcresFromFields(fi, true));
-}
-
+// ── SUBMIT TO GOOGLE SHEETS ───────────────────────────────────────────────────
 async function submitForm() {
-  const btn = document.getElementById('btn-submit');
-  btn.disabled = true;
-  btn.textContent = 'Submitting…';
+  document.getElementById('submit-overlay').classList.add('active');
+  document.getElementById('btn-submit').disabled = true;
 
   const assignments = [];
   FARMS.forEach((farm, fi) => {
@@ -1474,15 +1380,18 @@ async function submitForm() {
 
   const payload = {
     action:       'submit',
-    customerId:   new URLSearchParams(window.location.search).get('customer'),
-    customerName: document.querySelector('.title-block h1').textContent,
+    customerId:   CUSTOMER_ID,
+    customerName: 'Brett Froese Farms, Inc.',
     totalFields:  totalFields(),
     assignments,
     notes: '',
   };
 
   try {
-    const res  = await fetch(SCRIPT_URL, { method: 'POST', redirect: 'follow', body: JSON.stringify(payload) });
+    const res  = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      body:   JSON.stringify(payload),
+    });
     const data = await res.json();
     if (data.success) {
       document.getElementById('screen-success').classList.add('active');
@@ -1490,22 +1399,25 @@ async function submitForm() {
       throw new Error(data.error || 'Unknown error');
     }
   } catch(e) {
-    showToast('Submission failed. Please try again or contact your consultant.');
+    showToast('Submission failed — please try again or contact your consultant.');
   } finally {
-    btn.disabled = false;
-    btn.textContent = 'Submit Assignment';
+    document.getElementById('submit-overlay').classList.remove('active');
+    document.getElementById('btn-submit').disabled = false;
   }
 }
 
-function closeSuccess() { document.getElementById('screen-success').classList.remove('active'); }
-
-function showError(msg) {
-  document.getElementById('screen-loading').classList.remove('active');
-  document.getElementById('error-msg').textContent = msg;
-  document.getElementById('screen-error').classList.add('active');
+function closeSuccess() {
+  document.getElementById('screen-success').classList.remove('active');
 }
 
-init();
+// ── INIT ──────────────────────────────────────────────────────────────────────
+initSel();
+renderSidebar();
+document.getElementById('tot').textContent = totalFields();
+updateProg();
+selectFarm(0);
+// Enable submit once loaded
+document.getElementById('btn-submit').disabled = false;
 </script>
 </body>
 </html>
