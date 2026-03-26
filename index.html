@@ -562,7 +562,7 @@
 
 <script>
 // ── CONFIG ─────────────────────────────────────────────────────────────────────
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyfU4h6W1Oc1QFugTeiS8m2wyVY58SAmvQqlMx6BDENGJr4QhUEOjMaBkBv5kuW6ZGBWQ/exec';
+const SCRIPT_URL = 'YOUR_SCRIPT_URL_HERE';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // DATA
@@ -1346,6 +1346,27 @@ function refreshSummaryIfVisible() {
 // INIT
 // ─────────────────────────────────────────────────────────────────────────────
 // ── GOOGLE SHEETS INIT ────────────────────────────────────────────────────────
+// JSONP fetch — avoids Apps Script 302 cross-origin redirect issues
+function fetchJSONP(url) {
+  return new Promise((resolve, reject) => {
+    const cbName = '_cb_' + Math.random().toString(36).slice(2);
+    const script = document.createElement('script');
+    const timeout = setTimeout(() => {
+      cleanup();
+      reject(new Error('JSONP timeout'));
+    }, 15000);
+    function cleanup() {
+      clearTimeout(timeout);
+      delete window[cbName];
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+    window[cbName] = function(data) { cleanup(); resolve(data); };
+    script.src = url + '&callback=' + cbName;
+    script.onerror = () => { cleanup(); reject(new Error('JSONP error')); };
+    document.head.appendChild(script);
+  });
+}
+
 async function init() {
   const params     = new URLSearchParams(window.location.search);
   const customerId = params.get('customer');
@@ -1356,8 +1377,8 @@ async function init() {
   }
 
   try {
-    const res  = await fetch(`${SCRIPT_URL}?action=getCustomer&customer=${encodeURIComponent(customerId)}`);
-    const data = await res.json();
+    // Use JSONP to avoid Apps Script cross-origin 302 redirect issues
+    const data = await fetchJSONP(`${SCRIPT_URL}?action=getCustomer&customer=${encodeURIComponent(customerId)}`);
     if (data.error) { showError(data.error); return; }
 
     // Swap in server farms (sorted A-Z already)
@@ -1461,7 +1482,7 @@ async function submitForm() {
   };
 
   try {
-    const res  = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
+    const res  = await fetch(SCRIPT_URL, { method: 'POST', redirect: 'follow', body: JSON.stringify(payload) });
     const data = await res.json();
     if (data.success) {
       document.getElementById('screen-success').classList.add('active');
